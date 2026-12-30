@@ -113,9 +113,11 @@ test("hair pack validator accepts single-view & dual-view tonycard bundles and r
   assert.equal(mod.sanitizeDyeState({ method: "invalid" }), null);
 });
 
-test("Route 2 prompt workshop builds 3 progressive steps in both zh and en", async () => {
+test("Route 2 prompt workshop builds 3 progressive steps and 8 rich hairstyle variants", async () => {
   const mod = await loadHairStudioBundle();
-  assert.equal(mod.DEFAULT_CUT_VARIANTS.length, 3);
+  assert.ok(mod.DEFAULT_CUT_VARIANTS.length >= 8);
+  assert.ok(mod.DEFAULT_CUT_VARIANTS.some((v) => v.id === "japanese-mullet"));
+  assert.ok(mod.DEFAULT_CUT_VARIANTS.some((v) => v.id === "hime-cut"));
   const steps = mod.buildWorkshopPrompts({
     targetStyleNote: "齐下巴层次短发",
     keepOriginalColor: true,

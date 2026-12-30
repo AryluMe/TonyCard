@@ -229,3 +229,108 @@ export function downloadBlob(blob: Blob, filename: string): void {
     window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
   }
 }
+
+
+export interface TimelineStageFrame {
+  label: string;
+  sublabel: string;
+  fade: number;
+  roots: number;
+  canvas: HTMLCanvasElement;
+}
+
+export interface TimelineSheetInput {
+  styleLabel: string;
+  methodLabel: string;
+  colorName: string;
+  hex: string;
+  stages: TimelineStageFrame[];
+}
+
+/**
+ * Local-only 1800px 4-stage "Growth & Fade Timeline Card" exporter.
+ * Shows how a chosen dye fades and grows dark roots over Day 1 / Week 2 / Month 1 / Month 2.
+ */
+export function renderGrowthTimelineSheet(data: TimelineSheetInput): HTMLCanvasElement {
+  const stages = data.stages.slice(0, 4);
+  const c = document.createElement("canvas");
+  c.width = W;
+  const cols = Math.max(1, stages.length);
+  const cardGap = 24;
+  const cardW = Math.floor((INNER - cardGap * (cols - 1)) / cols);
+  const ratio = stages[0] ? stages[0].canvas.width / stages[0].canvas.height : 0.75;
+  const cardH = clamp(Math.round(cardW / ratio), 360, 620);
+
+  const headerH = 220;
+  const cardsY = headerH + 54;
+  const metaY = cardsY + cardH + 22;
+  const noteY = metaY + 110;
+  c.height = noteY + 124;
+
+  const ctx = c.getContext("2d")!;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "left";
+
+  ctx.fillStyle = paper;
+  ctx.fillRect(0, 0, W, c.height);
+
+  // Header
+  ctx.fillStyle = accent;
+  ctx.fillRect(M, 64, 46, 5);
+  ctx.font = font(28, 600);
+  ctx.fillText("TONYCARD · 染后褪色与黑根生长时间轴", M + 64, 67);
+
+  ctx.fillStyle = ink;
+  ctx.font = font(60, 600);
+  ctx.fillText(`${clean(data.styleLabel)} · ${clean(data.colorName)}`, M, 140);
+  ctx.fillStyle = secondary;
+  ctx.font = font(30, 500);
+  ctx.fillText(`染法：${clean(data.methodLabel)}  ｜  目标色号：${data.hex.toUpperCase()}`, M, 200);
+
+  // Target swatch badge top-right
+  const swX = W - M - 118;
+  ctx.fillStyle = rule;
+  ctx.fillRect(swX, 92, 118, 118);
+  ctx.fillStyle = data.hex.toUpperCase();
+  ctx.fillRect(swX + 2, 94, 114, 114);
+
+  // 4-stage cards
+  stages.forEach((st, idx) => {
+    const x = M + idx * (cardW + cardGap);
+    ctx.fillStyle = matte;
+    ctx.fillRect(x, cardsY, cardW, cardH);
+
+    const k = Math.min(cardW / st.canvas.width, cardH / st.canvas.height);
+    const pw = k * st.canvas.width;
+    const ph = k * st.canvas.height;
+    ctx.drawImage(st.canvas, x + (cardW - pw) / 2, cardsY + (cardH - ph) / 2, pw, ph);
+
+    // Stage badge on top-left of card
+    ctx.fillStyle = "rgba(29,29,31,0.72)";
+    ctx.fillRect(x + 14, cardsY + 14, 152, 44);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = font(24, 600);
+    ctx.fillText(st.label, x + 28, cardsY + 36);
+
+    // Caption underneath
+    ctx.fillStyle = ink;
+    ctx.font = font(28, 600);
+    ctx.fillText(st.sublabel, x, metaY + 22);
+    ctx.fillStyle = secondary;
+    ctx.font = font(24, 500, digits);
+    ctx.fillText(`褪色 ${Math.round(st.fade * 100)}% · 黑根 ${Math.round(st.roots * 100)}%`, x, metaY + 64);
+  });
+
+  ctx.fillStyle = rule;
+  ctx.fillRect(M, noteY, INNER, 2);
+  ctx.fillStyle = accent;
+  ctx.font = font(26, 600);
+  ctx.fillText("时间模拟提示", M, noteY + 56);
+  ctx.fillStyle = secondary;
+  ctx.font = font(26, 400);
+  ctx.fillText("用于提前评估漂浅后的褪色速度与发根断层接受度，实际变化因洗护频率与发质而异。", M + 196, noteY + 56);
+
+  return c;
+}

@@ -76,6 +76,21 @@ export const HAIR_METHOD_META: Record<HairMethod, HairMethodMeta> = {
   },
 };
 
+export interface GrowthTimelinePreset {
+  id: string;
+  label: string;
+  sublabel: string;
+  fade: number;
+  roots: number;
+}
+
+export const GROWTH_TIMELINE_PRESETS: readonly GrowthTimelinePreset[] = [
+  { id: "day-1", label: "刚染完", sublabel: "第 1 天", fade: 0, roots: 0 },
+  { id: "week-2", label: "2 周后", sublabel: "轻度褪色 · 微露发根", fade: 0.28, roots: 0.16 },
+  { id: "month-1", label: "1 个月", sublabel: "明显褪色 · 长出黑根", fade: 0.58, roots: 0.36 },
+  { id: "month-2", label: "2 个月", sublabel: "大面积褪浅 · 明显黑根", fade: 0.85, roots: 0.62 },
+];
+
 export const DEFAULT_DYE_STATE: HairDyeState = Object.freeze({
   method: "full",
   hue: 215,

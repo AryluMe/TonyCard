@@ -32,6 +32,7 @@ import type {
 } from "./types";
 import {
   DEFAULT_DYE_STATE,
+  GROWTH_TIMELINE_PRESETS,
   HAIR_COLOR_PRESETS,
   HAIR_METHODS,
   HAIR_METHOD_META,
@@ -42,7 +43,12 @@ import {
   targetHex,
 } from "./presets";
 import { paintHair, prepareHair, type PreparedHair } from "./dye-engine";
-import { downloadBlob, downloadCanvasPng, renderDesignSheet } from "./export-sheet";
+import {
+  downloadBlob,
+  downloadCanvasPng,
+  renderDesignSheet,
+  renderGrowthTimelineSheet,
+} from "./export-sheet";
 import { loadVirtualDemoStyles } from "./demo-pack";
 import { MaskEditorModal } from "./MaskEditorModal";
 import { PromptWorkshopModal } from "./PromptWorkshopModal";
@@ -97,6 +103,7 @@ export function HairStudioWorkbench({ preprocessor = null }: HairStudioWorkbench
   const [loading, setLoading] = useState(true);
   const [styles, setStyles] = useState<HairStyleRuntime[]>([]);
   const [activeStyleId, setActiveStyleId] = useState<string | null>(null);
+  const [activeModelGroup, setActiveModelGroup] = useState<string>("all");
   const [state, setState] = useState<HairDyeState>({ ...DEFAULT_DYE_STATE });
   const [undoStack, setUndoStack] = useState<HairDyeState[]>([]);
   const [redoStack, setRedoStack] = useState<HairDyeState[]>([]);
@@ -120,6 +127,8 @@ export function HairStudioWorkbench({ preprocessor = null }: HairStudioWorkbench
   const [plansOpen, setPlansOpen] = useState(false);
   const [selectedPlanIdx, setSelectedPlanIdx] = useState(0);
   const [plansAngle, setPlansAngle] = useState<0 | 1>(0);
+  const [designModalTitle, setDesignModalTitle] = useState("TonyCard · 发型设计卡（理发师沟通图）");
+  const [designFileName, setDesignFileName] = useState("TonyCard-发型设计卡.png");
   const [designCanvas, setDesignCanvas] = useState<HTMLCanvasElement | null>(null);
 
   const frontBaseRef = useRef<HTMLCanvasElement | null>(null);
@@ -166,9 +175,23 @@ export function HairStudioWorkbench({ preprocessor = null }: HairStudioWorkbench
     };
   }, []);
 
+  const modelGroups = useMemo(() => {
+    const groups: string[] = [];
+    for (const s of styles) {
+      if (s.modelGroup && !groups.includes(s.modelGroup)) groups.push(s.modelGroup);
+    }
+    return groups;
+  }, [styles]);
+
+  const visibleStyles = useMemo(() => {
+    if (activeModelGroup === "all" || modelGroups.length <= 1) return styles;
+    const filtered = styles.filter((s) => s.modelGroup === activeModelGroup || !s.modelGroup);
+    return filtered.length > 0 ? filtered : styles;
+  }, [styles, activeModelGroup, modelGroups]);
+
   const activeStyle = useMemo(
-    () => styles.find((s) => s.id === activeStyleId) ?? styles[0] ?? null,
-    [styles, activeStyleId],
+    () => styles.find((s) => s.id === activeStyleId) ?? visibleStyles[0] ?? styles[0] ?? null,
+    [styles, visibleStyles, activeStyleId],
   );
 
   const hasSideView = Boolean(activeStyle?.views[1]);
@@ -435,6 +458,35 @@ export function HairStudioWorkbench({ preprocessor = null }: HairStudioWorkbench
       hex: d.hex,
       settings: state,
     });
+    setDesignModalTitle("TonyCard · 发型设计卡（理发师沟通图）");
+    setDesignFileName(`TonyCard-发型设计卡-${activeStyle.label}.png`);
+    setDesignCanvas(sheet);
+  };
+
+  const handleExportGrowthTimeline = () => {
+    if (!activeStyle) return;
+    const d = describeDyeState(state);
+    const prepared = getPrepared(activeStyle.views[0]);
+    const stages = GROWTH_TIMELINE_PRESETS.map((preset) => {
+      const c = document.createElement("canvas");
+      paintHair(prepared, c, { ...state, fade: preset.fade, roots: preset.roots });
+      return {
+        label: preset.label,
+        sublabel: preset.sublabel,
+        fade: preset.fade,
+        roots: preset.roots,
+        canvas: c,
+      };
+    });
+    const sheet = renderGrowthTimelineSheet({
+      styleLabel: activeStyle.label,
+      methodLabel: d.methodLabel,
+      colorName: d.colorName,
+      hex: d.hex,
+      stages,
+    });
+    setDesignModalTitle("TonyCard · 染后褪色与黑根生长时间轴（4 阶段对比）");
+    setDesignFileName(`TonyCard-生长褪色时间轴-${activeStyle.label}-${d.colorName}.png`);
     setDesignCanvas(sheet);
   };
 
@@ -514,6 +566,9 @@ export function HairStudioWorkbench({ preprocessor = null }: HairStudioWorkbench
           <button type="button" className="hs-btn" disabled={!activeStyle} onClick={() => setPlansOpen(true)}>
             <Layers size={14} />方案
             {plans.length > 0 && <span className="hs-count-pill">{plans.length}</span>}
+          </button>
+          <button type="button" className="hs-btn" disabled={!activeStyle} onClick={handleExportGrowthTimeline}>
+            <Sparkles size={14} />生长褪色对比图
           </button>
           <button type="button" className="hs-btn hs-btn-primary" disabled={!activeStyle} onClick={handleExportDesignSheet}>
             <Download size={14} />导出 Tony 设计卡
@@ -636,8 +691,35 @@ export function HairStudioWorkbench({ preprocessor = null }: HairStudioWorkbench
 
             {/* Saved / Demo Style Shelf */}
             <div className="hs-library">
+              {modelGroups.length > 1 && (
+                <div className="hs-model-tabs" role="group" aria-label="切换示例模特风格">
+                  <button
+                    type="button"
+                    className="hs-chip-btn"
+                    aria-pressed={activeModelGroup === "all"}
+                    onClick={() => setActiveModelGroup("all")}
+                  >
+                    全部示例（{styles.length} 款）
+                  </button>
+                  {modelGroups.map((grp) => (
+                    <button
+                      key={grp}
+                      type="button"
+                      className="hs-chip-btn"
+                      aria-pressed={activeModelGroup === grp}
+                      onClick={() => {
+                        setActiveModelGroup(grp);
+                        const firstInGroup = styles.find((s) => s.modelGroup === grp);
+                        if (firstInGroup) setActiveStyleId(firstInGroup.id);
+                      }}
+                    >
+                      {grp}
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="hs-styles-row" role="group" aria-label="选择发型档位">
-                {styles.map((st) => (
+                {visibleStyles.map((st) => (
                   <button
                     key={st.id}
                     type="button"
@@ -924,6 +1006,29 @@ export function HairStudioWorkbench({ preprocessor = null }: HairStudioWorkbench
 
             {tab === "growth" && (
               <div>
+                <p className="hs-swatch-group-label">
+                  <span>染后生长时间轴（一键模拟褪色 + 长黑根）</span>
+                  <span>4 阶段</span>
+                </p>
+                <div className="hs-timeline-grid" role="group" aria-label="染后生长时间轴">
+                  {GROWTH_TIMELINE_PRESETS.map((tp) => {
+                    const active =
+                      Math.abs(state.fade - tp.fade) < 0.03 && Math.abs(state.roots - tp.roots) < 0.03;
+                    return (
+                      <button
+                        key={tp.id}
+                        type="button"
+                        className="hs-timeline-btn"
+                        aria-pressed={active}
+                        onClick={() => commitChange({ fade: tp.fade, roots: tp.roots })}
+                      >
+                        <strong>{tp.label}</strong>
+                        <span>{tp.sublabel}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
                 <div className="hs-fade-steps" role="group" aria-label="褪色快选">
                   {FADE_STEPS.map((f) => {
                     const bg = previewFadeHex(state, f, state.lift);
@@ -980,14 +1085,23 @@ export function HairStudioWorkbench({ preprocessor = null }: HairStudioWorkbench
                     />
                   </div>
 
-                  <button
-                    type="button"
-                    className="hs-btn"
-                    disabled={state.fade === 0 && state.roots === 0}
-                    onClick={() => commitChange({ fade: 0, roots: 0 })}
-                  >
-                    <RotateCcw size={14} />还原刚染效果
-                  </button>
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                    <button
+                      type="button"
+                      className="hs-btn"
+                      disabled={state.fade === 0 && state.roots === 0}
+                      onClick={() => commitChange({ fade: 0, roots: 0 })}
+                    >
+                      <RotateCcw size={14} />还原刚染效果
+                    </button>
+                    <button
+                      type="button"
+                      className="hs-btn hs-btn-primary"
+                      onClick={handleExportGrowthTimeline}
+                    >
+                      <Download size={14} />导出 4 格时间轴图
+                    </button>
+                  </div>
                 </div>
                 <p className="hs-note" style={{ marginTop: 12 }}>
                   褪色与新生黑根可分别独立调整。冷银/白金色褪色会逐渐露出暖底，实际变化因发质与漂浅次数而异。
@@ -1216,12 +1330,12 @@ export function HairStudioWorkbench({ preprocessor = null }: HairStudioWorkbench
         </div>
       )}
 
-      {/* Design Sheet Export Modal */}
+      {/* Design Sheet / Timeline Card Export Modal */}
       {designCanvas && (
-        <div className="hs-modal-backdrop" role="dialog" aria-modal="true" aria-label="导出发型设计卡">
+        <div className="hs-modal-backdrop" role="dialog" aria-modal="true" aria-label={designModalTitle}>
           <div className="hs-modal">
             <div className="hs-modal-head">
-              <h2>TonyCard · 发型设计卡（理发师沟通图）</h2>
+              <h2>{designModalTitle}</h2>
               <button type="button" className="hs-icon-btn" onClick={() => setDesignCanvas(null)} aria-label="关闭">
                 <X size={18} />
               </button>
@@ -1232,7 +1346,7 @@ export function HairStudioWorkbench({ preprocessor = null }: HairStudioWorkbench
               <button
                 type="button"
                 className="hs-btn hs-btn-primary"
-                onClick={() => void downloadCanvasPng(designCanvas, `TonyCard-发型设计卡-${activeStyle?.label ?? "试色"}.png`)}
+                onClick={() => void downloadCanvasPng(designCanvas, designFileName)}
               >
                 <Download size={14} />保存高清 PNG
               </button>

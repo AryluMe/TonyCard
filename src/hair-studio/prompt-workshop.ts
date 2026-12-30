@@ -11,18 +11,53 @@ export const DEFAULT_CUT_VARIANTS: readonly HairCutVariantSpec[] = [
       "Keep the exact current hair length, bangs, and silhouette unchanged; only standardize clothing into a plain white crewneck cotton T-shirt and a clean light-grey studio background.",
   },
   {
-    id: "medium-trim",
-    label: "微修层次",
-    instructionZh: "在当前发型基础上修剪约 3-5 厘米，打薄发尾并做出自然清爽的层次感，适合日常好打理",
+    id: "fluffy-bob",
+    label: "蓬松初恋波波",
+    instructionZh: "剪成齐下巴到脖颈的日系蓬松空气感微卷波波头，配轻薄空气刘海与柔和外翘层次",
     instructionEn:
-      "Trim the hair shorter by about 3-5 cm into a lighter, clean collarbone/jaw-skimming layered cut with airy textured ends while preserving the exact face and lighting.",
+      "Cut into an airy, fluffy chin-to-neck Japanese textured wavy bob with wispy feathery air-bangs and softly flicked layered ends.",
   },
   {
-    id: "short-above-ear",
-    label: "露耳清爽短发",
-    instructionZh: "修剪成利落的露耳清爽短发，保留自然蓬松顶部和轻薄刘海，鬓角贴合干净",
+    id: "japanese-mullet",
+    label: "日系鲻鱼头 / 狼尾",
+    instructionZh: "剪成高层次日系个性鲻鱼头（狼尾 / Wolf Cut），头顶蓬松、耳周轻薄碎发、后颈留出轻盈细长发尾外翘层次",
     instructionEn:
-      "Trim the hair into a neat, natural above-ear short textured haircut with airy crown volume, soft wispy bangs, and clean tapered sides around the ear.",
+      "Cut into an edgy high-layered Japanese wolf cut / modern mullet with airy crown volume, feathered side layers around the cheeks/ears, and wispy elongated flicked nape tails.",
+  },
+  {
+    id: "hime-cut",
+    label: "漫画齐刘海公主切",
+    instructionZh: "剪成二次元漫画感厚齐刘海 + 脸颊两侧利落的一刀切公主切（姬发式），后方保留柔顺层次长直发",
+    instructionEn:
+      "Cut into a sleek anime-inspired Hime cut with clean straight full blunt bangs, sharp cheek-length face-framing side blocks, and silky long layered straight back hair.",
+  },
+  {
+    id: "blunt-chin-bob",
+    label: "一刀切齐下巴短发",
+    instructionZh: "剪成干净利落的韩系一刀切齐下巴直短发，发尾齐整微内扣，可带轻薄法式八字刘海",
+    instructionEn:
+      "Cut into a crisp Korean blunt chin-length straight bob with sleek clean ends and subtle airy curtain bangs.",
+  },
+  {
+    id: "french-waves",
+    label: "法式慵懒层次长卷",
+    instructionZh: "保留过锁骨长发长度，做出自然法式慵懒大卷与柔和修饰颧骨的八字刘海",
+    instructionEn:
+      "Style into collarbone-to-chest length effortless French loose waves with soft cheekbone-framing curtain bangs.",
+  },
+  {
+    id: "jellyfish-layers",
+    label: "个性水母头层次",
+    instructionZh: "剪成高辨识度的时尚水母头：上层为圆润蓬松的齐耳短波波轮廓，下层保留轻薄垂顺的长发尾形成双层反差",
+    instructionEn:
+      "Cut into a trendy high-fashion jellyfish haircut featuring a rounded airy ear-length bob top layer contrasted with sleek wispy long lower hair tails.",
+  },
+  {
+    id: "pixie-short",
+    label: "日系少年感精灵短发",
+    instructionZh: "修剪成利落清爽的露耳日系少年感精灵短发，顶部蓬松有纹理，配轻薄眉上或齐眉碎刘海与服帖鬓角",
+    instructionEn:
+      "Cut into a crisp, airy Japanese boyish pixie short haircut revealing the ears cleanly with textured crown volume, soft wispy bangs, and neatly tapered sideburns.",
   },
 ];
 

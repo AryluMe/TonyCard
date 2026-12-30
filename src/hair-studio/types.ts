@@ -46,6 +46,8 @@ export interface HairViewRuntime {
 export interface HairStyleRuntime {
   id: string;
   label: string;
+  /** Optional demo model group label (e.g. "极简白T" | "网感甜妹"). */
+  modelGroup?: string;
   /** Front view is required; 45-degree side view is optional (supports single-photo mode). */
   views: [HairViewRuntime, HairViewRuntime | null];
   persisted: boolean;

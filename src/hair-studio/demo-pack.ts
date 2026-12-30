@@ -6,6 +6,7 @@ import { buildSyntheticDemoStyle } from "./mask-tools";
 interface DemoManifestEntry {
   id: string;
   label: string;
+  modelGroup?: string;
   frontImage: string;
   frontMask: string;
   frontGeo: HairGeo;
@@ -35,48 +36,48 @@ export async function loadVirtualDemoStyles(): Promise<HairStyleRuntime[]> {
       throw new Error("empty demo manifest");
     }
 
-    const styles: HairStyleRuntime[] = [];
-    for (let i = 0; i < manifest.styles.length; i++) {
-      const item = manifest.styles[i];
-      const [frontImgBlob, frontMaskBlob] = await Promise.all([
-        fetchBlob(`./demo-pack/${item.frontImage}`),
-        fetchBlob(`./demo-pack/${item.frontMask}`),
-      ]);
-      const { canvas: frontBase, nativeSize: frontNative } = await blobToCanvas(frontImgBlob, 1080);
-      const frontMask = await maskBlobToCanvas(frontMaskBlob, frontBase.width, frontBase.height);
-      const frontView: HairViewRuntime = {
-        base: frontBase,
-        mask: frontMask,
-        geo: { ...item.frontGeo, side: false },
-        nativeSize: frontNative,
-      };
-
-      let sideView: HairViewRuntime | null = null;
-      if (item.sideImage && item.sideMask) {
-        const [sideImgBlob, sideMaskBlob] = await Promise.all([
-          fetchBlob(`./demo-pack/${item.sideImage}`),
-          fetchBlob(`./demo-pack/${item.sideMask}`),
+    const styles = await Promise.all(
+      manifest.styles.map(async (item, i): Promise<HairStyleRuntime> => {
+        const [frontImgBlob, frontMaskBlob, sideImgBlob, sideMaskBlob] = await Promise.all([
+          fetchBlob(`./demo-pack/${item.frontImage}`),
+          fetchBlob(`./demo-pack/${item.frontMask}`),
+          item.sideImage ? fetchBlob(`./demo-pack/${item.sideImage}`) : Promise.resolve(null),
+          item.sideMask ? fetchBlob(`./demo-pack/${item.sideMask}`) : Promise.resolve(null),
         ]);
-        const { canvas: sideBase, nativeSize: sideNative } = await blobToCanvas(sideImgBlob, 1080);
-        const sideMask = await maskBlobToCanvas(sideMaskBlob, sideBase.width, sideBase.height);
-        sideView = {
-          base: sideBase,
-          mask: sideMask,
-          geo: { ...(item.sideGeo ?? {}), side: true },
-          nativeSize: sideNative,
-        };
-      }
 
-      styles.push({
-        id: `demo-${item.id}`,
-        label: item.label,
-        views: [frontView, sideView],
-        persisted: false,
-        source: "demo",
-        isVirtualDemo: true,
-        createdAt: i,
-      });
-    }
+        const { canvas: frontBase, nativeSize: frontNative } = await blobToCanvas(frontImgBlob, 1080);
+        const frontMask = await maskBlobToCanvas(frontMaskBlob, frontBase.width, frontBase.height);
+        const frontView: HairViewRuntime = {
+          base: frontBase,
+          mask: frontMask,
+          geo: { ...item.frontGeo, side: false },
+          nativeSize: frontNative,
+        };
+
+        let sideView: HairViewRuntime | null = null;
+        if (sideImgBlob && sideMaskBlob) {
+          const { canvas: sideBase, nativeSize: sideNative } = await blobToCanvas(sideImgBlob, 1080);
+          const sideMask = await maskBlobToCanvas(sideMaskBlob, sideBase.width, sideBase.height);
+          sideView = {
+            base: sideBase,
+            mask: sideMask,
+            geo: { ...(item.sideGeo ?? {}), side: true },
+            nativeSize: sideNative,
+          };
+        }
+
+        return {
+          id: `demo-${item.id}`,
+          label: item.label,
+          modelGroup: item.modelGroup,
+          views: [frontView, sideView],
+          persisted: false,
+          source: "demo",
+          isVirtualDemo: true,
+          createdAt: i,
+        };
+      }),
+    );
     return styles;
   } catch {
     return [buildSyntheticDemoStyle()];

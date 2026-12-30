@@ -23,8 +23,9 @@
 
 - **纯本地 OKLab 发色引擎 + 发丝流向追踪**：保留真实发丝高光与纹理，特别调校 7 款白/银/浅冷色系暗部提亮（共 21 色预设 + 全色轮吸色）。
 - **8 种常用染法**：全染、细挑染、挂耳染、内层染、发尾染、刘海染、分区染、轮廓染，支持位置/范围/提浅微调。
-- **独立「褪色」与「新生黑根」双滑杆**：提前看清漂浅后褪色发黄与头顶长黑根的真实过渡。
-- **0 秒开箱体验**：内置 AI 生成的虚拟模特 3 档渐进长度（原长 / 微修中短 / 露耳短发）正斜侧双视角示例，打开即可体验，零真人肖像权风险。
+- **染后生长时间轴 + 独立褪色/黑根双滑杆**：一键切换「刚染完 / 2 周后 / 1 个月 / 2 个月」四阶段，并支持一键导出 **1800px「染后褪色与黑根生长时间轴」4 格对比图**，提前评估漂浅后的过渡期接受度。
+- **双风格 AI 虚拟模特开箱示例**：内置「极简棚拍白 T（3 档递进修剪）」与「网感甜妹（初恋波波 / 日系鲻鱼头 / 漫画齐刘海公主切 / 锁骨水母层 / 精灵短发）」多款正斜侧示例，打开即可体验，零真人肖像权风险。
+- **边缘导向本地 AI 发丝抠图**：内置自托管 MediaPipe `hair_segmenter` WASM + 全分辨率边缘导向精修，支持单图即传即试与交互画笔微调。
 - **一键导出 1800px「发型设计卡」PNG**：含目标发色色卡、色号、正/斜侧对比（单图模式自动排为试色 vs 原色对照）与完整模拟参数，直接保存给理发师看。
 - **便携 `.hairpack.json` 造型包**：支持多档造型与发区打包导出，换设备导入即用。
 
@@ -90,5 +91,5 @@ npm run build
 **TonyCard** is a local-first browser hair dye simulator and salon communication sheet generator.
 - **Zero uploads**: OKLab color rendering, strand flow tracking, and MediaPipe WASM hair segmentation all run locally in your browser.
 - **Three workflows**: (1) Direct single/dual-photo upload with local AI hair masking; (2) Built-in **Prompt Workshop** reproducing the author's real workflow using Gemini/ChatGPT web image generation for consistent white-T progressive haircut lengths; (3) Optional opt-in **BYOK** (Bring Your Own API Key) panel (disabled by default; author provides no API keys).
-- **Zero-PII built-in demo**: Ships with AI-generated virtual model multi-cut portraits so visitors can test all 21 presets, 8 dye methods, fade/roots simulation, and 1800px salon design card export immediately.
+- **Zero-PII built-in dual virtual model demos**: Ships with AI-generated virtual models across both minimal white-T progressive cuts and trendy editorial hairstyles (fluffy bob, Japanese mullet/wolf cut, Hime cut, layered jellyfish/long waves, pixie short), plus one-click 4-stage Growth & Fade Timeline Card and 1800px Salon Design Card export.
 - **License**: `MITNA-1.0` (MIT + No Anthropic, Source-Available).

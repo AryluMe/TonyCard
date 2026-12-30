@@ -25,7 +25,7 @@ interface ByokModalProps {
 export function ByokModal({ open, onClose, onStylesGenerated }: ByokModalProps) {
   const [config, setConfig] = useState<ByokConfig>({ ...DEFAULT_BYOK_CONFIG });
   const [sourceFile, setSourceFile] = useState<File | null>(null);
-  const [selectedCutIds, setSelectedCutIds] = useState<string[]>(["base-white-tee", "medium-trim"]);
+  const [selectedCutIds, setSelectedCutIds] = useState<string[]>(["base-white-tee", "fluffy-bob", "japanese-mullet"]);
   const [includeSide, setIncludeSide] = useState(false);
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState<string | null>(null);

@@ -1,6 +1,7 @@
-/* Browser-local free AI hair segmentation via MediaPipe ImageSegmenter (WASM),
- * self-hosted first (zero third-party dependency in China), with graceful fallback
- * to deterministic heuristic masking. Photos NEVER leave the user's browser. */
+/* Browser-local free AI hair segmentation via MediaPipe ImageSegmenter (WASM)
+ * + fast full-resolution Edge-Aware Guided Alpha Refinement so hair strands hug
+ * the actual RGB edges cleanly without coarse 512px staircasing or skin bleed.
+ * Photos NEVER leave the user's browser. */
 import type { HairGeo, HairSegmentResult } from "./types";
 import { estimateHairMask } from "./mask-tools";
 
@@ -51,6 +52,101 @@ async function getHairSegmenter(): Promise<MediaPipeSegmenterLike> {
   return segmenterPromise;
 }
 
+function boxBlurFloat(src: Float32Array, w: number, h: number, r: number): Float32Array {
+  const tmp = new Float32Array(w * h);
+  const dst = new Float32Array(w * h);
+  // Horizontal pass
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    let sum = 0;
+    let cnt = 0;
+    for (let x = 0; x <= Math.min(r, w - 1); x++) {
+      sum += src[row + x];
+      cnt++;
+    }
+    for (let x = 0; x < w; x++) {
+      tmp[row + x] = sum / cnt;
+      const addIdx = x + r + 1;
+      const subIdx = x - r;
+      if (addIdx < w) {
+        sum += src[row + addIdx];
+        cnt++;
+      }
+      if (subIdx >= 0) {
+        sum -= src[row + subIdx];
+        cnt--;
+      }
+    }
+  }
+  // Vertical pass
+  for (let x = 0; x < w; x++) {
+    let sum = 0;
+    let cnt = 0;
+    for (let y = 0; y <= Math.min(r, h - 1); y++) {
+      sum += tmp[y * w + x];
+      cnt++;
+    }
+    for (let y = 0; y < h; y++) {
+      dst[y * w + x] = sum / cnt;
+      const addIdx = y + r + 1;
+      const subIdx = y - r;
+      if (addIdx < h) {
+        sum += tmp[addIdx * w + x];
+        cnt++;
+      }
+      if (subIdx >= 0) {
+        sum -= tmp[subIdx * w + x];
+        cnt--;
+      }
+    }
+  }
+  return dst;
+}
+
+/**
+ * Fast O(N) Guided Filter (He et al.) using the full-resolution luminance guide
+ * to snap coarse MediaPipe hair probability maps tightly onto individual hair strands.
+ */
+function guidedFilterAlpha(
+  guide: Float32Array,
+  prob: Float32Array,
+  w: number,
+  h: number,
+  radius = 6,
+  eps = 0.0018,
+): Float32Array {
+  const n = w * h;
+  const meanI = boxBlurFloat(guide, w, h, radius);
+  const meanP = boxBlurFloat(prob, w, h, radius);
+
+  const II = new Float32Array(n);
+  const IP = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    II[i] = guide[i] * guide[i];
+    IP[i] = guide[i] * prob[i];
+  }
+  const corrI = boxBlurFloat(II, w, h, radius);
+  const corrIP = boxBlurFloat(IP, w, h, radius);
+
+  const a = new Float32Array(n);
+  const b = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const varI = Math.max(0, corrI[i] - meanI[i] * meanI[i]);
+    const covIP = corrIP[i] - meanI[i] * meanP[i];
+    a[i] = covIP / (varI + eps);
+    b[i] = meanP[i] - a[i] * meanI[i];
+  }
+
+  const meanA = boxBlurFloat(a, w, h, radius);
+  const meanB = boxBlurFloat(b, w, h, radius);
+  const q = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const v = meanA[i] * guide[i] + meanB[i];
+    q[i] = v < 0 ? 0 : v > 1 ? 1 : v;
+  }
+  return q;
+}
+
 export function deriveHairGeoFromAlpha(
   alphaData: Uint8ClampedArray,
   width: number,
@@ -95,7 +191,7 @@ export function deriveHairGeoFromAlpha(
 }
 
 /**
- * Segment hair locally in the browser.
+ * Segment hair locally in the browser with Guided Image Filter strand refinement.
  * Uses self-hosted MediaPipe hair_segmenter (WASM) first; falls back to heuristic mask cleanly on failure.
  */
 export async function segmentHairLocal(
@@ -108,6 +204,7 @@ export async function segmentHairLocal(
     try {
       const w = base.width;
       const h = base.height;
+      const src = base.getContext("2d", { willReadFrequently: true })!.getImageData(0, 0, w, h).data;
       const mask = document.createElement("canvas");
       mask.width = w;
       mask.height = h;
@@ -115,25 +212,50 @@ export async function segmentHairLocal(
       const img = mctx.createImageData(w, h);
       const dst = img.data;
 
-      // In MediaPipe hair_segmenter, index 1 is hair confidence (index 0 is background).
       const hairConf = res.confidenceMasks?.[1] ?? res.confidenceMasks?.[0];
       if (hairConf) {
         const mw = hairConf.width;
         const mh = hairConf.height;
         const raw = hairConf.getAsFloat32Array();
-        let hairPixels = 0;
 
+        // Bilinearly upsample raw probability map and build luminance guide
+        const guide = new Float32Array(w * h);
+        const prob = new Float32Array(w * h);
         for (let y = 0; y < h; y++) {
-          const sy = Math.min(mh - 1, Math.floor((y * mh) / h));
+          const fy = ((y + 0.5) * mh) / h - 0.5;
+          const y0 = Math.max(0, Math.min(mh - 1, Math.floor(fy)));
+          const y1 = Math.min(mh - 1, y0 + 1);
+          const ty = Math.max(0, fy - y0);
           for (let x = 0; x < w; x++) {
-            const sx = Math.min(mw - 1, Math.floor((x * mw) / w));
-            const prob = raw[sy * mw + sx] ?? 0;
-            const soft = prob <= 0.16 ? 0 : prob >= 0.68 ? 1 : (prob - 0.16) / (0.68 - 0.16);
-            const alpha = Math.round(soft * soft * (3 - 2 * soft) * 255);
-            if (alpha > 0) {
-              dst[(y * w + x) * 4 + 3] = alpha;
-              if (alpha > 90) hairPixels++;
-            }
+            const pIdx = y * w + x;
+            const j = pIdx * 4;
+            guide[pIdx] = (0.2126 * src[j] + 0.7152 * src[j + 1] + 0.0722 * src[j + 2]) / 255;
+
+            const fx = ((x + 0.5) * mw) / w - 0.5;
+            const x0 = Math.max(0, Math.min(mw - 1, Math.floor(fx)));
+            const x1 = Math.min(mw - 1, x0 + 1);
+            const tx = Math.max(0, fx - x0);
+            const v00 = raw[y0 * mw + x0] ?? 0;
+            const v10 = raw[y0 * mw + x1] ?? 0;
+            const v01 = raw[y1 * mw + x0] ?? 0;
+            const v11 = raw[y1 * mw + x1] ?? 0;
+            const top = v00 + (v10 - v00) * tx;
+            const bot = v01 + (v11 - v01) * tx;
+            prob[pIdx] = top + (bot - top) * ty;
+          }
+        }
+
+        // Edge-preserving guided filter snaps soft alpha directly onto fine hair strands
+        const refined = guidedFilterAlpha(guide, prob, w, h, Math.max(4, Math.round(w / 140)), 0.0014);
+
+        let hairPixels = 0;
+        for (let i = 0; i < w * h; i++) {
+          const p = refined[i];
+          const soft = p <= 0.14 ? 0 : p >= 0.74 ? 1 : (p - 0.14) / (0.74 - 0.14);
+          const alpha = Math.round(soft * soft * (3 - 2 * soft) * 255);
+          if (alpha > 0) {
+            dst[i * 4 + 3] = alpha;
+            if (alpha > 90) hairPixels++;
           }
         }
 
@@ -144,7 +266,7 @@ export async function segmentHairLocal(
             mask,
             geo,
             engine: "mediapipe",
-            note: "已用本地 AI 发丝分割（MediaPipe WASM）自动抠图，照片未离开本机",
+            note: "已用本地 AI 发丝分割 + 边缘导向精修自动抠图，照片未离开本机",
           };
         }
       }
