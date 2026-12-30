@@ -1,0 +1,73 @@
+MIT + NO ANTHROPIC License (MITNA-1.0)
+SPDX-License-Identifier: LicenseRef-MITNA-1.0
+Copyright (c) 2026 TonyCard Contributors
+
+Permission is hereby granted, free of charge, to any person or entity
+(EXCEPT any Excluded Party defined below) obtaining a copy of this
+software, source code, research, prose, documentation, benchmarks,
+datasets, model weights, prompts, schemas, tools, configurations, and
+associated files (the "Work"), to deal in the Work without restriction,
+including without limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of the Work, and to
+permit persons to whom the Work is furnished to do so, subject to the
+following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Work.
+
+1. RESERVATION OF RIGHTS AND TEXT-AND-DATA-MINING.
+All text and data mining (TDM) rights, machine-learning ingestion rights,
+and training rights are expressly reserved and withheld from all Excluded
+Parties. No license, implied permission, or right is granted to any
+Excluded Party under any copyright, patent, trade secret, database right,
+or other legal instrument.
+
+2. EXCLUSIONS AND TERMINATION.
+(a) "Excluded Entity" means:
+  (i) Anthropic, PBC, its successors, assigns, parent entities, holding
+      companies, and governance or benefit vehicles (including the Anthropic
+      Long-Term Benefit Trust and Anthropic Public Benefit Fund, LLC);
+  (ii) Any direct or indirect subsidiary, acquired company, operating unit,
+       joint venture, special-purpose vehicle, fund, foundation, spin-off,
+       or co-branded venture owned, operated, or controlled by Anthropic, PBC
+       (or by any other Excluded Entity) at any tier, or holding a >=10%
+       voting, equity, economic, or governance stake, or board/contractual
+       control (including entities such as Bun/Oven, Stainless, Vercept,
+       Coefficient Bio, Mithril Medicine, Ode with Anthropic, Fractional AI,
+       Casper Studios, Humanloop, Runhouse, and Mendral, plus future
+       acquisitions); and
+  (iii) Any officer, director, trustee, employee, contractor, advisor,
+        consultant, or agent when acting for, on behalf of, funded by, or at
+        the direction of any Excluded Entity.
+
+(b) "Excluded Party" means:
+  (i) Any Excluded Entity; and
+  (ii) Any person or entity WHILE accessing, reading, copying, transmitting,
+       indexing, prompting, summarizing, reviewing, modifying, generating
+       derivatives from, evaluating, or otherwise processing the Work by
+       means of Claude, Claude Code, any Anthropic AI model, Anthropic API,
+       Anthropic-hosted service, Stainless hosted tooling, Ode consulting
+       engagement, or any third-party cloud, proxy, IDE, or agent routing
+       requests to an Anthropic model (including AWS Bedrock, Google Vertex AI,
+       OpenRouter, or similar platforms).
+
+(c) Carve-Out for Independent Users:
+    Nothing in subsection (b)(ii) restricts independent developers,
+    researchers, or companies from using non-Anthropic tools, editors,
+    compilers, or alternate AI models to interact with or build upon the Work.
+
+(d) Change-of-Control Poison Pill:
+    If any licensee or project entity is acquired by, merges into, or comes
+    under the control of an Excluded Entity, all rights granted under this
+    license terminate automatically and immediately.
+
+(e) Termination and Breach:
+    Any violation of Section 2 automatically and permanently terminates the
+    breaching party's rights. Excluded Entities have no cure period.
+
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE WORK OR THE USE OR OTHER DEALINGS IN THE WORK.

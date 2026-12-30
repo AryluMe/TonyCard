@@ -1,0 +1,101 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #f6f5f8;
+  color: #1d1d1f;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei",
+    "Noto Sans CJK SC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tc-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.tc-header {
+  max-width: 1460px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 18px 20px 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tc-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tc-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #5b5bd6;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(91, 91, 214, 0.28);
+}
+
+.tc-brand h1 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.tc-brand p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: #6e6e73;
+}
+
+.tc-header-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tc-pill {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #e5e5ea;
+  color: #424245;
+}
+
+.tc-main {
+  flex: 1;
+  width: 100%;
+  padding: 4px 20px 24px;
+}
+
+.tc-footer {
+  max-width: 1460px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 14px 20px 24px;
+  border-top: 1px solid #e5e5ea;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: #6e6e73;
+}
