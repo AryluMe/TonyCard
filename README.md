@@ -2,7 +2,7 @@
 
 > 去理发店前，在自己浏览器里免费试发色、看褪色和长出黑根、对比多档发型长度，并一键导出 1800px「发型设计卡」拿给 Tony 看。
 
-**[中文说明](#为什么做-tonycard) · [三种备图路线](#三种备图方式) · [本地运行](#本地运行) · [English Summary](#english-summary)**
+**[在线直接体验（GitHub Pages）](https://arylume.github.io/TonyCard/) · [为什么做 TonyCard](#为什么做-tonycard) · [三种备图路线](#三种备图方式) · [本地运行](#本地运行) · [English Summary](#english-summary)**
 
 ---
 

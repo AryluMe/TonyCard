@@ -17,6 +17,14 @@ export function App() {
           </div>
         </div>
         <div className="tc-header-meta">
+          <a
+            className="tc-pill tc-pill-link"
+            href="https://github.com/AryluMe/TonyCard"
+            target="_blank"
+            rel="noreferrer"
+          >
+            GitHub
+          </a>
           <span className="tc-pill">MITNA-1.0</span>
           <span className="tc-pill">纯本地零上传</span>
         </div>
