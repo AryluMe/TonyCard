@@ -2,7 +2,25 @@
 
 > 去理发店前，在自己浏览器里免费试发色、看褪色和长出黑根、对比多档发型长度，并一键导出 1800px「发型设计卡」拿给 Tony 看。
 
-**[在线直接体验（GitHub Pages）](https://arylume.github.io/TonyCard/) · [为什么做 TonyCard](#为什么做-tonycard) · [三种备图路线](#三种备图方式) · [本地运行](#本地运行) · [English Summary](#english-summary)**
+**[在线直接体验（GitHub Pages）](https://arylume.github.io/TonyCard/) · [效果展示](#效果展示) · [为什么做 TonyCard](#为什么做-tonycard) · [三种备图路线](#三种备图方式) · [本地运行](#本地运行) · [English Summary](#english-summary)**
+
+---
+
+## 效果展示
+
+> 以下展示图均由 TonyCard 内置 AI 虚拟模特实时渲染与一键导出（无真人照片）。
+
+![TonyCard 4 阶段染后褪色与黑根生长时间轴对比卡](docs/showcase/01_cover_growth_timeline_card.jpg)
+
+| 女生双视角 · 蓬松初恋波波（玫瑰粉） | 女生双视角 · 漫画齐刘海公主切（分区染） |
+| :---: | :---: |
+| ![蓬松初恋波波玫瑰粉双视角](docs/showcase/02_female_bob_rosepink_dual.jpg) | ![漫画齐刘海公主切分区染双视角](docs/showcase/03_female_hime_split_dual.jpg) |
+
+| 男生双视角 · 日系少年碎盖（冰蓝银） | 一键导出 1800px Tony 沟通设计卡 |
+| :---: | :---: |
+| ![日系少年碎盖冰蓝银双视角](docs/showcase/04_male_layered_iceblue_dual.jpg) | ![TonyCard 发型设计卡日系鲻鱼头丁香紫银](docs/showcase/05_tony_design_card_mullet_lilac.jpg) |
+
+![三种备图方式与 AI 换发型提示词工坊](docs/showcase/06_prompt_workshop_3routes.jpg)
 
 ---
 
