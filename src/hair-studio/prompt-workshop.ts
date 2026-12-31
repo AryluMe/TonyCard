@@ -54,10 +54,31 @@ export const DEFAULT_CUT_VARIANTS: readonly HairCutVariantSpec[] = [
   },
   {
     id: "pixie-short",
-    label: "日系少年感精灵短发",
-    instructionZh: "修剪成利落清爽的露耳日系少年感精灵短发，顶部蓬松有纹理，配轻薄眉上或齐眉碎刘海与服帖鬓角",
+    label: "日系精灵超短发",
+    instructionZh: "修剪成利落清爽的露耳日系少年感精灵短发，顶部蓬松有纹理，配轻薄碎刘海与服帖鬓角",
     instructionEn:
       "Cut into a crisp, airy Japanese boyish pixie short haircut revealing the ears cleanly with textured crown volume, soft wispy bangs, and neatly tapered sideburns.",
+  },
+  {
+    id: "male-layered-crop",
+    label: "男生·日系少年碎盖",
+    instructionZh: "剪成自然蓬松的日系少年感纹理碎盖，空气感层次碎刘海微遮眉眼，耳周轻薄干净，后颈留出自然收尖小发尾",
+    instructionEn:
+      "Cut into a natural airy Japanese textured layered short crop for men with wispy feathery bangs, clean tapered sides around the ears, and subtle feathered nape layers.",
+  },
+  {
+    id: "male-comma-waves",
+    label: "男生·韩系微卷微分",
+    instructionZh: "剪成韩系微卷三七/四六微分碎盖（逗号刘海），头顶蓬松自然微卷，清爽露出一小段额头修饰脸型",
+    instructionEn:
+      "Cut into a handsome Korean soft-wavy 6/4 comma-bangs layered haircut for men with airy volume on top and clean tapered sideburns.",
+  },
+  {
+    id: "male-wolf-mullet",
+    label: "男生·潮流狼尾鲻鱼头",
+    instructionZh: "剪成高层次潮流男生狼尾鲻鱼头，顶部蓬松空气感中分/微分，耳后层次分明，后颈留出轻盈外翘狼尾发尾",
+    instructionEn:
+      "Cut into a trendy men's layered wolf cut / modern mullet with airy parted textured top, feathered ear-framing sides, and stylish wispy nape tails.",
   },
 ];
 

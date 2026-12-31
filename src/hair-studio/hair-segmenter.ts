@@ -245,13 +245,13 @@ export async function segmentHairLocal(
           }
         }
 
-        // Edge-preserving guided filter snaps soft alpha directly onto fine hair strands
-        const refined = guidedFilterAlpha(guide, prob, w, h, Math.max(4, Math.round(w / 140)), 0.0014);
+        // Compact r=3 guided filter keeps hair-to-face edges crisp without wide cheek halos
+        const refined = guidedFilterAlpha(guide, prob, w, h, Math.max(2, Math.round(w / 280)), 0.0008);
 
         let hairPixels = 0;
         for (let i = 0; i < w * h; i++) {
           const p = refined[i];
-          const soft = p <= 0.14 ? 0 : p >= 0.74 ? 1 : (p - 0.14) / (0.74 - 0.14);
+          const soft = p <= 0.22 ? 0 : p >= 0.78 ? 1 : (p - 0.22) / (0.78 - 0.22);
           const alpha = Math.round(soft * soft * (3 - 2 * soft) * 255);
           if (alpha > 0) {
             dst[i * 4 + 3] = alpha;
